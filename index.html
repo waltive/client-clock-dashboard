@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Time &amp; Outreach Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent-blue: #2563eb;
+      --accent-blue-hover: #1d4ed8;
+      --accent-blue-soft: #eff6ff;
+
+      --status-green-bg: #ecfdf5;
+      --status-green-text: #065f46;
+      --status-green-border: #a7f3d0;
+      --status-green-dot: #10b981;
+
+      --status-amber-bg: #fffbeb;
+      --status-amber-text: #92400e;
+      --status-amber-border: #fde68a;
+      --status-amber-dot: #f59e0b;
+
+      --status-red-bg: #fef2f2;
+      --status-red-text: #991b1b;
+      --status-red-border: #fecaca;
+      --status-red-dot: #ef4444;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-group p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .base-clock-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .base-time-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .base-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .base-clock-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 28px;
+      background: var(--border-strong);
+    }
+
+    .work-hours-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .work-hours-control input[type="time"],
+    .work-hours-control select {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 4px 7px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    /* Toolbar */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 22px 24px 56px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .pill.active {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      width: 210px;
+      font-family: inherit;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+
+    /* Country Card */
+    .country-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow 0.18s ease, transform 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .country-card:hover {
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-top-bar {
+      height: 3px;
+      width: 100%;
+    }
+
+    .card-top-bar.good { background: var(--status-green-dot); }
+    .card-top-bar.caution { background: var(--status-amber-dot); }
+    .card-top-bar.closed { background: var(--status-red-dot); }
+
+    .card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .country-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .flag-wrap {
+      width: 28px;
+      height: 20px;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flag-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .country-title-group {
+      min-width: 0;
+    }
+
+    .country-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .country-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-badge.good {
+      background: var(--status-green-bg);
+      color: var(--status-green-text);
+      border-color: var(--status-green-border);
+    }
+
+    .status-badge.caution {
+      background: var(--status-amber-bg);
+      color: var(--status-amber-text);
+      border-color: var(--status-amber-border);
+    }
+
+    .status-badge.closed {
+      background: var(--status-red-bg);
+      color: var(--status-red-text);
+      border-color: var(--status-red-border);
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px 5px;
+      border-radius: 4px;
+      font-size: 1rem;
+      line-height: 1;
+      opacity: 0.55;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    .remove-btn:hover {
+      opacity: 1;
+      background: var(--bg-subtle);
+      color: var(--status-red-text);
+    }
+
+    /* Clock Row */
+    .clock-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .local-time {
+      font-size: 1.55rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .local-time-ampm {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    .local-date-box {
+      text-align: right;
+    }
+
+    .local-date {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .workweek-tag {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Info Sections */
+    .info-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .best-window-value {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .comm-note {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Holiday Box */
+    .holiday-box {
+      border-top: 1px solid var(--border-light);
+      padding-top: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .holiday-alert {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--status-red-bg);
+      color: var(--status-red-text);
+      border: 1px solid var(--status-red-border);
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .holiday-next {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .holiday-next strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .holiday-date-pill {
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-search {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+    }
+
+    .modal-search input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    .country-directory {
+      overflow-y: auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .directory-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .directory-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .directory-item.added {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .directory-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 14px 16px;
+      }
+      .container {
+        padding: 16px 16px 40px;
+      }
+      .search-box input {
+        width: 160px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <h1>Client Time &amp; Outreach Planner</h1>
+        <p>Live local business hours, messaging windows, and public holidays across client markets</p>
+      </div>
+
+      <div class="base-clock-panel">
+        <div class="base-time-box">
+          <span class="base-label" id="baseTzLabel">Your Local Time (CST)</span>
+          <span class="base-clock-value" id="baseClock">--:--:--</span>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="work-hours-control">
+          <label for="baseTzSelect">Base:</label>
+          <select id="baseTzSelect" title="Your working timezone">
+            <option value="Asia/Shanghai" selected>China (UTC+8)</option>
+            <option value="Asia/Dubai">UAE (UTC+4)</option>
+            <option value="Europe/London">UK (UTC+0/+1)</option>
+            <option value="America/New_York">US East (UTC-5/-4)</option>
+            <option value="local">Browser Local</option>
+          </select>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="work-hours-control">
+          <span>My Hours:</span>
+          <input type="time" id="workStart" value="09:00" aria-label="Work start time" />
+          <span>–</span>
+          <input type="time" id="workEnd" value="18:30" aria-label="Work end time" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-filter="all">All Markets (<span id="countAll">0</span>)</button>
+        <button class="pill" data-filter="good"><span class="pill-dot" style="background:var(--status-green-dot)"></span>Best Time to Message (<span id="countGood">0</span>)</button>
+        <button class="pill" data-filter="caution"><span class="pill-dot" style="background:var(--status-amber-dot)"></span>Early / Late Hours (<span id="countCaution">0</span>)</button>
+        <button class="pill" data-filter="closed"><span class="pill-dot" style="background:var(--status-red-dot)"></span>Off Hours / Holiday (<span id="countClosed">0</span>)</button>
+      </div>
+
+      <div class="toolbar-actions">
+        <div class="search-box">
+          <input type="search" id="cardSearch" placeholder="Filter active countries..." />
+        </div>
+        <button class="btn btn-primary" id="openAddModalBtn">+ Add Country</button>
+        <button class="btn btn-secondary" id="resetDefaultBtn" title="Restore original 19 client countries">Reset List</button>
+      </div>
+    </div>
+
+    <section class="cards-grid" id="cardsGrid"></section>
+  </main>
+
+  <!-- Add Country Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Client Country</h2>
+        <button class="remove-btn" id="closeAddModalBtn" style="font-size:1.3rem;opacity:1;">&times;</button>
+      </div>
+      <div class="modal-search">
+        <input type="search" id="directorySearch" placeholder="Search country name (e.g., Germany, Vietnam, Kenya)..." />
+      </div>
+      <div class="country-directory" id="countryDirectory"></div>
+    </div>
+  </div>
+
+  <script>
+    // Master Country Catalog (ISO 3166-1 alpha-2, IANA Timezone, Workweek, Local Hours, Communication Notes)
+    const COUNTRY_CATALOG = [
+      // User's 19 Pre-selected Client Markets
+      { code: 'CN', name: 'China', tz: 'Asia/Shanghai', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 18, note: 'Standard business hours. Lunch break 12:00–13:30; WeChat replies often extend into evening.' },
+      { code: 'MY', name: 'Malaysia', tz: 'Asia/Kuala_Lumpur', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: 'Same timezone as China. Avoid Friday 12:30–14:30 during midday prayer break.' },
+      { code: 'KH', name: 'Cambodia', tz: 'Asia/Phnom_Penh', workDays: [1,2,3,4,5,6], workLabel: 'Mon – Sat (½)', startHour: 8.5, endHour: 17, note: '1 hour behind China. Midday rest (12:00–13:30) is widely observed.' },
+      { code: 'IN', name: 'India', tz: 'Asia/Kolkata', workDays: [1,2,3,4,5,6], workLabel: 'Mon – Sat', startHour: 10, endHour: 18.5, note: 'Offices typically open around 10:00 AM local time. Many trading firms work Saturdays.' },
+      { code: 'PK', name: 'Pakistan', tz: 'Asia/Karachi', workDays: [1,2,3,4,5,6], workLabel: 'Mon – Sat', startHour: 10, endHour: 18, note: 'Best reached after 13:00 China time. Pause outreach Fridays 13:00–15:00.' },
+      { code: 'MV', name: 'Maldives', tz: 'Indian/Maldives', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 9, endHour: 16.5, note: 'Sunday–Thursday workweek. Friday and Saturday are the official weekend.' },
+      { code: 'AE', name: 'United Arab Emirates', tz: 'Asia/Dubai', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: 'Afternoon in China aligns with UAE morning. Friday work ends around 12:00 PM.' },
+      { code: 'OM', name: 'Oman', tz: 'Asia/Muscat', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 8.5, endHour: 16.5, note: 'Public sector and most trading firms follow a Sun–Thu schedule; Fri–Sat weekend.' },
+      { code: 'SA', name: 'Saudi Arabia', tz: 'Asia/Riyadh', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 9, endHour: 17, note: 'Sun–Thu workweek. WhatsApp replies are also common in the evening (20:00+ local).' },
+      { code: 'IL', name: 'Israel', tz: 'Asia/Jerusalem', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 9, endHour: 17.5, note: 'Sun–Thu workweek. Do not message after Friday afternoon (Shabbat) until Sunday.' },
+      { code: 'PS', name: 'Palestine', tz: 'Asia/Hebron', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 8.5, endHour: 16.5, note: 'Sun–Thu workweek; Friday and Saturday are weekend days.' },
+      { code: 'EG', name: 'Egypt', tz: 'Africa/Cairo', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 9.5, endHour: 17, note: 'Sun–Thu workweek. Best overlap is late afternoon to evening China time.' },
+      { code: 'RU', name: 'Russia', tz: 'Europe/Moscow', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 10, endHour: 18, note: 'Universal Moscow time (UTC+3). Message between 15:00–22:00 China time.' },
+      { code: 'MD', name: 'Moldova', tz: 'Europe/Chisinau', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: 'Standard Eastern European business hours. Best window starts at 15:00 China time.' },
+      { code: 'ZW', name: 'Zimbabwe', tz: 'Africa/Harare', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 8.5, endHour: 16.5, note: 'Business starts early (08:30 local). Send messages before 21:00 China time.' },
+      { code: 'NG', name: 'Nigeria', tz: 'Africa/Lagos', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17, note: '7 hours behind China. Late afternoon/evening in China catches their morning.' },
+      { code: 'BR', name: 'Brazil', tz: 'America/Sao_Paulo', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: '11 hours behind China. Send texts after 20:00 China time to reach them at start of day.' },
+      { code: 'AR', name: 'Argentina', tz: 'America/Argentina/Buenos_Aires', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9.5, endHour: 18, note: '11 hours behind China. Morning replies happen during China evening hours.' },
+      { code: 'PY', name: 'Paraguay', tz: 'America/Asuncion', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 8.5, endHour: 17, note: '11–12 hours behind China. Best to queue messages in your evening.' },
+      { code: 'US', name: 'United States', tz: 'America/New_York', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17, note: 'Universal US Eastern time. Send 21:00–23:30 China time (their morning) or 07:30–08:30.' },
+
+      // Additional Global Countries for "+ Add Country"
+      { code: 'DE', name: 'Germany', tz: 'Europe/Berlin', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17, note: 'Punctual business culture; avoid messaging outside 09:00–17:00 local time.' },
+      { code: 'GB', name: 'United Kingdom', tz: 'Europe/London', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: '7–8 hours behind China. Afternoon in China aligns with UK morning.' },
+      { code: 'FR', name: 'France', tz: 'Europe/Paris', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: 'Standard European hours; 12:30–14:00 is common lunch window.' },
+      { code: 'IT', name: 'Italy', tz: 'Europe/Rome', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: 'Standard European business hours.' },
+      { code: 'ES', name: 'Spain', tz: 'Europe/Madrid', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9.5, endHour: 18, note: 'Later business day; replies often continue until 18:30 local.' },
+      { code: 'PL', name: 'Poland', tz: 'Europe/Warsaw', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 8.5, endHour: 16.5, note: 'Early starters; best reached 15:00–22:00 China time.' },
+      { code: 'TR', name: 'Turkey', tz: 'Europe/Istanbul', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: '5 hours behind China; strong afternoon overlap.' },
+      { code: 'ID', name: 'Indonesia', tz: 'Asia/Jakarta', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17, note: '1 hour behind China. Avoid Friday 11:30–13:30 prayer break.' },
+      { code: 'VN', name: 'Vietnam', tz: 'Asia/Ho_Chi_Minh', workDays: [1,2,3,4,5,6], workLabel: 'Mon – Sat (½)', startHour: 8.5, endHour: 17, note: '1 hour behind China; 12:00–13:30 lunch break.' },
+      { code: 'TH', name: 'Thailand', tz: 'Asia/Bangkok', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: '1 hour behind China; full daytime overlap.' },
+      { code: 'SG', name: 'Singapore', tz: 'Asia/Singapore', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 18, note: 'Exact same timezone as China.' },
+      { code: 'PH', name: 'Philippines', tz: 'Asia/Manila', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: 'Exact same timezone as China.' },
+      { code: 'JP', name: 'Japan', tz: 'Asia/Tokyo', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: '1 hour ahead of China; formal email/message etiquette preferred.' },
+      { code: 'KR', name: 'South Korea', tz: 'Asia/Seoul', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 18, note: '1 hour ahead of China; full daytime overlap.' },
+      { code: 'AU', name: 'Australia', tz: 'Australia/Sydney', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17, note: '2–3 hours ahead of China; message early in your workday.' },
+      { code: 'NZ', name: 'New Zealand', tz: 'Pacific/Auckland', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17, note: '4–5 hours ahead of China; contact before 13:00 China time.' },
+      { code: 'ZA', name: 'South Africa', tz: 'Africa/Johannesburg', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 8.5, endHour: 16.5, note: '6 hours behind China; strong afternoon overlap.' },
+      { code: 'KE', name: 'Kenya', tz: 'Africa/Nairobi', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 8.5, endHour: 17, note: '5 hours behind China; best window 14:00–21:30 China time.' },
+      { code: 'GH', name: 'Ghana', tz: 'Africa/Accra', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 8.5, endHour: 17, note: '8 hours behind China; reach out late afternoon/evening.' },
+      { code: 'MA', name: 'Morocco', tz: 'Africa/Casablanca', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17, note: '7–8 hours behind China.' },
+      { code: 'CA', name: 'Canada', tz: 'America/Toronto', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17, note: '12–13 hours behind China; send messages in your evening.' },
+      { code: 'MX', name: 'Mexico', tz: 'America/Mexico_City', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: '14 hours behind China; late evening China time hits their morning.' },
+      { code: 'CL', name: 'Chile', tz: 'America/Santiago', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: '11–12 hours behind China.' },
+      { code: 'CO', name: 'Colombia', tz: 'America/Bogota', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 8.5, endHour: 17, note: '13 hours behind China.' },
+      { code: 'PE', name: 'Peru', tz: 'America/Lima', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17.5, note: '13 hours behind China.' },
+      { code: 'QA', name: 'Qatar', tz: 'Asia/Qatar', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 8.5, endHour: 16.5, note: 'Sun–Thu workweek; 5 hours behind China.' },
+      { code: 'KW', name: 'Kuwait', tz: 'Asia/Kuwait', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 8.5, endHour: 16.5, note: 'Sun–Thu workweek; 5 hours behind China.' },
+      { code: 'BH', name: 'Bahrain', tz: 'Asia/Bahrain', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 8.5, endHour: 16.5, note: 'Sun–Thu workweek; 5 hours behind China.' },
+      { code: 'JO', name: 'Jordan', tz: 'Asia/Amman', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 9, endHour: 17, note: 'Sun–Thu workweek; 5 hours behind China.' },
+      { code: 'BD', name: 'Bangladesh', tz: 'Asia/Dhaka', workDays: [0,1,2,3,4], workLabel: 'Sun – Thu', startHour: 9.5, endHour: 17.5, note: 'Sun–Thu workweek; 2 hours behind China.' },
+      { code: 'LK', name: 'Sri Lanka', tz: 'Asia/Colombo', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 17, note: '2.5 hours behind China; strong daytime overlap.' },
+      { code: 'UZ', name: 'Uzbekistan', tz: 'Asia/Tashkent', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 18, note: '3 hours behind China; full afternoon overlap.' },
+      { code: 'KZ', name: 'Kazakhstan', tz: 'Asia/Almaty', workDays: [1,2,3,4,5], workLabel: 'Mon – Fri', startHour: 9, endHour: 18, note: '3 hours behind China.' }
+    ];
+
+    // Default 19 unique client countries from user's list (in clean regional order)
+    const DEFAULT_CODES = [
+      'MY', 'KH', 'IN', 'PK', 'MV',
+      'AE', 'OM', 'SA', 'IL', 'PS',
+      'EG', 'RU', 'MD', 'ZW', 'NG',
+      'BR', 'AR', 'PY', 'US'
+    ];
+
+    // Curated Holiday Fallback Dataset (covers recurring annual public holidays for markets with limited API coverage)
+    const FALLBACK_HOLIDAYS = {
+      AE: [
+        { md: '01-01', name: "New Year's Day" },
+        { md: '12-01', name: 'Commemoration Day' },
+        { md: '12-02', name: 'UAE National Day' },
+        { md: '12-03', name: 'UAE National Day Holiday' }
+      ],
+      OM: [
+        { md: '01-01', name: "New Year's Day" },
+        { md: '07-23', name: 'Renaissance Day' },
+        { md: '11-18', name: 'Oman National Day' },
+        { md: '11-19', name: 'Oman National Day Holiday' }
+      ],
+      SA: [
+        { md: '02-22', name: 'Saudi Founding Day' },
+        { md: '09-23', name: 'Saudi National Day' }
+      ],
+      IN: [
+        { md: '01-26', name: 'Republic Day' },
+        { md: '08-15', name: 'Independence Day' },
+        { md: '10-02', name: 'Gandhi Jayanti' },
+        { md: '12-25', name: 'Christmas Day' }
+      ],
+      PK: [
+        { md: '02-05', name: 'Kashmir Solidarity Day' },
+        { md: '03-23', name: 'Pakistan Day' },
+        { md: '05-01', name: 'Labour Day' },
+        { md: '08-14', name: 'Independence Day' },
+        { md: '11-09', name: 'Iqbal Day' },
+        { md: '12-25', name: 'Quaid-e-Azam Day' }
+      ],
+      MV: [
+        { md: '01-01', name: "New Year's Day" },
+        { md: '05-01', name: 'Labour Day' },
+        { md: '07-26', name: 'Independence Day' },
+        { md: '11-03', name: 'Victory Day' },
+        { md: '11-11', name: 'Republic Day' }
+      ],
+      KH: [
+        { md: '01-01', name: "New Year's Day" },
+        { md: '01-07', name: 'Victory over Genocide Day' },
+        { md: '03-08', name: "International Women's Day" },
+        { md: '04-14', name: 'Khmer New Year' },
+        { md: '04-15', name: 'Khmer New Year' },
+        { md: '05-14', name: "King's Birthday" },
+        { md: '09-24', name: 'Constitution Day' },
+        { md: '11-09', name: 'Independence Day' }
+      ],
+      MY: [
+        { md: '01-01', name: "New Year's Day" },
+        { md: '05-01', name: 'Labour Day' },
+        { md: '08-31', name: 'Merdeka Day (National Day)' },
+        { md: '09-16', name: 'Malaysia Day' },
+        { md: '12-25', name: 'Christmas Day' }
+      ],
+      IL: [
+        { md: '05-14', name: 'Independence Day (Observed)' }
+      ],
+      PS: [
+        { md: '01-01', name: "New Year's Day" },
+        { md: '05-01', name: 'Labour Day' },
+        { md: '11-15', name: 'Independence Declaration Day' },
+        { md: '12-25', name: 'Christmas Day' }
+      ],
+      CN: [
+        { md: '01-01', name: "New Year's Day" },
+        { md: '05-01', name: 'Labour Day' },
+        { md: '10-01', name: 'National Day' },
+        { md: '10-02', name: 'National Day Holiday' },
+        { md: '10-03', name: 'National Day Holiday' }
+      ]
+    };
+
+    // Application State
+    const STORAGE_KEY = 'client_planner_countries_v1';
+    const PREFS_KEY = 'client_planner_prefs_v1';
+
+    let activeCodes = loadSavedCountries();
+    let prefs = loadPrefs();
+    let currentFilter = 'all';
+    let searchQuery = '';
+    const holidayCache = {}; // { "US-2026": [ { date: "2026-12-25", name: "Christmas Day" } ] }
+
+    function loadSavedCountries() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+      } catch (e) {}
+      return [...DEFAULT_CODES];
+    }
+
+    function saveCountries() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(activeCodes));
+    }
+
+    function loadPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PREFS_KEY));
+        if (saved) return saved;
+      } catch (e) {}
+      return { baseTz: 'Asia/Shanghai', workStart: '09:00', workEnd: '18:30' };
+    }
+
+    function savePrefs() {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    }
+
+    function getEffectiveBaseTz() {
+      if (prefs.baseTz === 'local') {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai';
+      }
+      return prefs.baseTz;
+    }
+
+    // Timezone Helper Utilities
+    function getZonedParts(date, timeZone) {
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      const parts = formatter.formatToParts(date);
+      const map = {};
+      for (const p of parts) {
+        map[p.type] = p.value;
+      }
+      const hour = parseInt(map.hour, 10) % 24;
+      const minute = parseInt(map.minute, 10);
+      const second = parseInt(map.second, 10);
+      const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      return {
+        year: parseInt(map.year, 10),
+        month: map.month,
+        day: map.day,
+        isoDate: `${map.year}-${map.month}-${map.day}`,
+        weekday: weekdayMap[map.weekday],
+        weekdayShort: map.weekday,
+        hour,
+        minute,
+        second,
+        decimalHour: hour + minute / 60
+      };
+    }
+
+    function getTimezoneOffsetMinutes(date, timeZone) {
+      const utcDate = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
+      const tzDate = new Date(date.toLocaleString('en-US', { timeZone }));
+      return Math.round((tzDate - utcDate) / 60000);
+    }
+
+    function formatHourDecimal(dec) {
+      const normalized = ((dec % 24) + 24) % 24;
+      const h = Math.floor(normalized);
+      const m = Math.round((normalized - h) * 60);
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatTime12(hour, minute, second) {
+      const period = hour >= 12 ? 'PM' : 'AM';
+      const h12 = hour % 12 === 0 ? 12 : hour % 12;
+      return {
+        main: `${String(h12).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`, ampm: period }; }  // Fetch Public Holidays from Nager.Date API + Merge Fallback async function fetchHolidaysForCountry(countryCode, year) { const key = `${countryCode}-${year}`; if (holidayCache[key]) return holidayCache[key];  let list = []; try { const res = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${countryCode}`); if (res.ok) { const data = await res.json(); if (Array.isArray(data)) { list = data.map(h => ({ date: h.date, name: h.name \vert{}\vert{} h.localName })); } } } catch (err) { // Silent fallback if offline or country unsupported by Nager.Date }  if (list.length === 0 && FALLBACK_HOLIDAYS[countryCode]) { list = FALLBACK_HOLIDAYS[countryCode].map(item => ({ date: `${year}-${item.md}`, name: item.name })); }  holidayCache[key] = list; return list; }  async function ensureHolidaysLoaded() { const now = new Date(); const year = now.getFullYear(); const tasks = []; for (const code of activeCodes) { tasks.push(fetchHolidaysForCountry(code, year)); tasks.push(fetchHolidaysForCountry(code, year + 1)); } await Promise.allSettled(tasks); renderDashboard(); }  function getHolidayStatus(countryCode, localIsoDate) { const year = parseInt(localIsoDate.slice(0, 4), 10); const currentYearList = holidayCache[`${countryCode}-${year}`] \vert{}\vert{} []; const nextYearList = holidayCache[`${countryCode}-${year + 1}`] \vert{}\vert{} []; const combined = [...currentYearList, ...nextYearList].sort((a, b) => a.date.localeCompare(b.date));  const todayHoliday = combined.find(h => h.date === localIsoDate); const upcoming = combined.find(h => h.date > localIsoDate);  return { todayHoliday, upcoming }; }  function formatShortDate(isoStr) { const [y, m, d] = isoStr.split('-').map(Number); const dt = new Date(Date.UTC(y, m - 1, d)); return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); }  function daysBetweenIso(fromIso, toIso) { const [y1, m1, d1] = fromIso.split('-').map(Number); const [y2, m2, d2] = toIso.split('-').map(Number); const t1 = Date.UTC(y1, m1 - 1, d1); const t2 = Date.UTC(y2, m2 - 1, d2); return Math.round((t2 - t1) / 86400000); }  // Evaluate Outreach Status function evaluateCountryStatus(country, now, baseTz) { const local = getZonedParts(now, country.tz); const { todayHoliday, upcoming } = getHolidayStatus(country.code, local.isoDate);  const isWorkday = country.workDays.includes(local.weekday); const dec = local.decimalHour;  let status = 'closed'; let statusText = 'Off Hours';  if (todayHoliday) { status = 'closed'; statusText = 'Public Holiday'; } else if (!isWorkday) { status = 'closed'; statusText = 'Weekend'; } else if (dec >= country.startHour && dec <= country.endHour) { status = 'good'; statusText = 'Best Time'; } else if ((dec >= country.startHour - 1.5 && dec < country.startHour) \vert{}\vert{} (dec > country.endHour && dec <= country.endHour + 2)) { status = 'caution'; statusText = dec < country.startHour ? 'Opening Soon' : 'Late Evening'; } else { status = 'closed'; statusText = 'Off Hours'; }  // Calculate Best Window converted into User's Base Timezone const targetOffset = getTimezoneOffsetMinutes(now, country.tz); const baseOffset = getTimezoneOffsetMinutes(now, baseTz); const diffHours = (targetOffset - baseOffset) / 60;  const baseWindowStart = country.startHour - diffHours; const baseWindowEnd = country.endHour - diffHours;  const diffLabel = diffHours === 0 ? 'Same time as you' : diffHours > 0 ? `${Number.isInteger(diffHours) ? diffHours : diffHours.toFixed(1)}h ahead of you`
+          : `${Number.isInteger(Math.abs(diffHours)) ? Math.abs(diffHours) : Math.abs(diffHours).toFixed(1)}h behind you`;
+
+      return {
+        local,
+        status,
+        statusText,
+        diffLabel,
+        bestWindowBase: `${formatHourDecimal(baseWindowStart)} – ${formatHourDecimal(baseWindowEnd)}`, bestWindowLocal: `${formatHourDecimal(country.startHour)} – ${formatHourDecimal(country.endHour)}`, todayHoliday, upcoming }; }  // Render Header Base Clock function updateBaseClock() { const now = new Date(); const baseTz = getEffectiveBaseTz(); const parts = getZonedParts(now, baseTz); const t12 = formatTime12(parts.hour, parts.minute, parts.second); document.getElementById('baseClock').textContent = `${t12.main} ${t12.ampm} •${parts.weekdayShort}`;
+
+      const tzShort = baseTz.split('/').pop().replace(/_/g, ' ');
+      document.getElementById('baseTzLabel').textContent = `Your Base Time (${tzShort})`;
+    }
+
+    // Render Cards Grid
+    function renderDashboard() {
+      const now = new Date();
+      const baseTz = getEffectiveBaseTz();
+      const grid = document.getElementById('cardsGrid');
+
+      const records = activeCodes
+        .map(code => COUNTRY_CATALOG.find(c => c.code === code))
+        .filter(Boolean)
+        .map(country => ({
+          country,
+          evalData: evaluateCountryStatus(country, now, baseTz)
+        }));
+
+      // Update Filter Counts
+      document.getElementById('countAll').textContent = records.length;
+      document.getElementById('countGood').textContent = records.filter(r => r.evalData.status === 'good').length;
+      document.getElementById('countCaution').textContent = records.filter(r => r.evalData.status === 'caution').length;
+      document.getElementById('countClosed').textContent = records.filter(r => r.evalData.status === 'closed').length;
+
+      const filtered = records.filter(({ country, evalData }) => {
+        const matchesFilter = currentFilter === 'all' || evalData.status === currentFilter;
+        const matchesQuery = !searchQuery || country.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesFilter && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No countries match the selected filter. Try switching to <strong>All Markets</strong> or adding a country.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(({ country, evalData }) => {
+        const { local, status, statusText, diffLabel, bestWindowBase, bestWindowLocal, todayHoliday, upcoming } = evalData;
+        const t12 = formatTime12(local.hour, local.minute, local.second);
+        const flagUrl = `https://flagcdn.com/${country.code.toLowerCase()}.svg`;
+
+        let holidayHtml = '';
+        if (todayHoliday) {
+          holidayHtml += `<div class="holiday-alert">Holiday Today: ${escapeHtml(todayHoliday.name)}</div>`; } if (upcoming) { const daysAway = daysBetweenIso(local.isoDate, upcoming.date); const inText = daysAway === 1 ? 'Tomorrow' : `in ${daysAway} days`;
+          holidayHtml += `
+            <div class="holiday-next">
+              <span>Next Holiday: <strong>${escapeHtml(upcoming.name)}</strong></span>
+              <span class="holiday-date-pill">${formatShortDate(upcoming.date)} (${inText})</span>
+            </div>
+          `;
+        } else if (!todayHoliday) {
+          holidayHtml += `<div class="holiday-next"><span>No upcoming public holidays listed</span></div>`;
+        }
+
+        return `
+          <article class="country-card" data-code="${country.code}">
+            <div class="card-top-bar ${status}"></div>
+            <div class="card-body">
+              <div class="card-header">
+                <div class="country-identity">
+                  <div class="flag-wrap">
+                    <img src="${flagUrl}" alt="${escapeHtml(country.name)} flag" loading="lazy" />
+                  </div>
+                  <div class="country-title-group">
+                    <div class="country-name">${escapeHtml(country.name)}</div>
+                    <div class="country-meta">${diffLabel}</div>
+                  </div>
+                </div>
+                <div class="header-right">
+                  <span class="status-badge ${status}">${statusText}</span>
+                  <button class="remove-btn" data-remove="${country.code}" title="Remove ${escapeHtml(country.name)}">&times;</button>
+                </div>
+              </div>
+
+              <div class="clock-row">
+                <div>
+                  <span class="local-time" data-clock="${country.code}">${t12.main}</span><span class="local-time-ampm" data-ampm="${country.code}">${t12.ampm}</span>
+                </div>
+                <div class="local-date-box">
+                  <div class="local-date">${local.weekdayShort},${formatShortDate(local.isoDate)}</div>
+                  <div class="workweek-tag">Workweek: ${country.workLabel}</div>
+                </div>
+              </div>
+
+              <div class="info-block">
+                <div class="info-label">Best Time to Send Communication</div>
+                <div class="best-window-value">${bestWindowBase} Your Time <span style="font-weight:400;color:var(--text-muted);">(${bestWindowLocal} Local)</span></div>
+                <div class="comm-note">${escapeHtml(country.note)}</div>
+              </div>
+
+              <div class="holiday-box">
+                ${holidayHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Lightweight 1-second tick that updates only clock text nodes (prevents DOM flicker)
+    function tickClocksOnly() {
+      updateBaseClock();
+      const now = new Date();
+      for (const code of activeCodes) {
+        const country = COUNTRY_CATALOG.find(c => c.code === code);
+        if (!country) continue;
+        const clockEl = document.querySelector(`[data-clock="${code}"]`); const ampmEl = document.querySelector(`[data-ampm="${code}"]`);
+        if (clockEl && ampmEl) {
+          const local = getZonedParts(now, country.tz);
+          const t12 = formatTime12(local.hour, local.minute, local.second);
+          clockEl.textContent = t12.main;
+          ampmEl.textContent = t12.ampm;
+        }
+      }
+    }
+
+    // Modal Directory Rendering
+    function renderCountryDirectory(filter = '') {
+      const container = document.getElementById('countryDirectory');
+      const term = filter.trim().toLowerCase();
+      const sorted = [...COUNTRY_CATALOG].sort((a, b) => a.name.localeCompare(b.name));
+      const matches = sorted.filter(c => c.name.toLowerCase().includes(term) || c.code.toLowerCase() === term);
+
+      if (matches.length === 0) {
+        container.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:0.85rem;">No matching countries found.</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.map(c => {
+        const isAdded = activeCodes.includes(c.code);
+        const flagUrl = `https://flagcdn.com/${c.code.toLowerCase()}.svg`;
+        return `
+          <div class="directory-item ${isAdded ? 'added' : ''}" data-add-code="${c.code}">
+            <div class="directory-left">
+              <div class="flag-wrap">
+                <img src="${flagUrl}" alt="${escapeHtml(c.name)} flag" loading="lazy" />
+              </div>
+              <div>
+                <div style="font-size:0.88rem;font-weight:600;">${escapeHtml(c.name)}</div>
+                <div style="font-size:0.74rem;color:var(--text-muted);">${c.tz.replace(/_/g, ' ')} •${c.workLabel}</div>
+              </div>
+            </div>
+            <span style="font-size:0.78rem;font-weight:600;color:${isAdded ? 'var(--text-muted)' : 'var(--accent-blue)'};">
+              ${isAdded ? 'Added' : '+ Add'}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Event Listeners
+    document.getElementById('filterPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderDashboard();
+    });
+
+    document.getElementById('cardSearch').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('cardsGrid').addEventListener('click', (e) => {
+      const removeBtn = e.target.closest('[data-remove]');
+      if (!removeBtn) return;
+      const code = removeBtn.dataset.remove;
+      activeCodes = activeCodes.filter(c => c !== code);
+      saveCountries();
+      renderDashboard();
+    });
+
+    // Base Timezone & Working Hours Controls
+    const baseTzSelect = document.getElementById('baseTzSelect');
+    const workStartInput = document.getElementById('workStart');
+    const workEndInput = document.getElementById('workEnd');
+
+    baseTzSelect.value = prefs.baseTz;
+    workStartInput.value = prefs.workStart;
+    workEndInput.value = prefs.workEnd;
+
+    baseTzSelect.addEventListener('change', () => {
+      prefs.baseTz = baseTzSelect.value;
+      savePrefs();
+      updateBaseClock();
+      renderDashboard();
+    });
+
+    workStartInput.addEventListener('change', () => {
+      prefs.workStart = workStartInput.value;
+      savePrefs();
+    });
+
+    workEndInput.addEventListener('change', () => {
+      prefs.workEnd = workEndInput.value;
+      savePrefs();
+    });
+
+    // Add Country Modal Events
+    const addModal = document.getElementById('addModal');
+    const directorySearch = document.getElementById('directorySearch');
+
+    document.getElementById('openAddModalBtn').addEventListener('click', () => {
+      directorySearch.value = '';
+      renderCountryDirectory('');
+      addModal.classList.add('open');
+      setTimeout(() => directorySearch.focus(), 50);
+    });
+
+    document.getElementById('closeAddModalBtn').addEventListener('click', () => {
+      addModal.classList.remove('open');
+    });
+
+    addModal.addEventListener('click', (e) => {
+      if (e.target === addModal) addModal.classList.remove('open');
+    });
+
+    directorySearch.addEventListener('input', (e) => {
+      renderCountryDirectory(e.target.value);
+    });
+
+    document.getElementById('countryDirectory').addEventListener('click', async (e) => {
+      const item = e.target.closest('[data-add-code]');
+      if (!item || item.classList.contains('added')) return;
+      const code = item.dataset.addCode;
+      if (!activeCodes.includes(code)) {
+        activeCodes.unshift(code);
+        saveCountries();
+        renderCountryDirectory(directorySearch.value);
+        renderDashboard();
+        const year = new Date().getFullYear();
+        await Promise.allSettled([
+          fetchHolidaysForCountry(code, year),
+          fetchHolidaysForCountry(code, year + 1)
+        ]);
+        renderDashboard();
+      }
+    });
+
+    document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+      activeCodes = [...DEFAULT_CODES];
+      saveCountries();
+      ensureHolidaysLoaded();
+    });
+
+    // Initialize App
+    updateBaseClock();
+    renderDashboard();
+    ensureHolidaysLoaded();
+
+    setInterval(tickClocksOnly, 1000);
+    // Re-evaluate status badges and window overlaps every 60 seconds
+    setInterval(renderDashboard, 60000);
+  </script>
+</body>
+</html>
